@@ -1,0 +1,58 @@
+# Virtualenv
+.venv/
+venv/
+ENV/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Tests / tools
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Downloaded data, caches, and training artifacts
+data/
+hf_cache/
+nltk_data/
+checkpoints/
+outputs/
+runs/
+wandb/
+dpo_output/
+dpo-t5-human-pref/
+reward_model_ckpt/
+logs/
+*.pt
+*.bin
+*.safetensors
+
+# Local agent folders
+.agents/
+.codex/
+.openai/
+.claude/
