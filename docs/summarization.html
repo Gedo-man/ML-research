@@ -74,10 +74,10 @@
     <p>This is not a held-out PPO result, and it is not comparable to the 100-row test baselines.</p>
 
     <h2>DPO</h2>
-    <p>The notebook loads preference comparisons, keeps 1,000 training pairs, and runs TRL <code>DPOTrainer</code> on <code>t5-base</code> for 3 epochs. The stored trainer log shows 750 steps and a runtime of 19:27. The model is saved as <code>dpo-t5-human-pref</code> in the Colab session. That checkpoint is not in this repository.</p>
+    <p>The notebook loads preference comparisons, keeps 1,000 training pairs, and runs TRL <code>DPOTrainer</code> on <code>t5-base</code> for 3 epochs. The stored trainer log shows 750 steps and a runtime of 19:27. The first loss plot does not read that log in code. It types the same 75 step losses into the plotting cell. The model is saved as <code>dpo-t5-human-pref</code> in the Colab session. That checkpoint is not in this repository.</p>
     <figure>
       <img class="figure" src="assets/notebook-dpo-train-loss.png" alt="Notebook plot of DPO training loss over steps">
-      <figcaption>DPO training-loss plot from the notebook. The plotted step losses match the stored trainer log.</figcaption>
+      <figcaption>DPO training-loss plot from the notebook. The plotting cell types 75 step losses by hand. Those typed values match the trainer log stored in the training cell.</figcaption>
     </figure>
     <figure>
       <img class="figure" src="assets/notebook-dpo-train-loss-annotated.png" alt="Notebook plot of smoothed DPO training loss with min, max, and trend">

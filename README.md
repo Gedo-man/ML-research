@@ -21,7 +21,7 @@ configs/                     experiment defaults
 tests/                       unit tests that do not download large models
 ```
 
-Open `docs/index.html` locally to read the site. After the repository is on GitHub, Pages can be served from the `docs/` folder.
+Open `docs/index.html` locally to read the site. The GitHub remote already exists. Pages can be served from the `docs/` folder after these files are pushed and Pages is enabled.
 
 ## Setup
 
