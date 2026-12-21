@@ -5,20 +5,23 @@ Two machine-learning experiments:
 1. IMDB sentiment classification with an EmbeddingBag MLP.
 2. CNN/DailyMail summarization with a reward model, PPO, and DPO.
 
-The original notebooks are unchanged artifacts from an ML class in spring 2025. They live in [`legacy/`](legacy/README.md). The runnable implementation is the Python package under `src/`.
+The original notebooks are unchanged course artifacts in [`legacy/`](legacy/README.md). The runnable implementation is the Python package under `src/`.
 
-This repository does **not** currently publish remeasured result tables. Notebook outputs are historical records, not measurements from this code. Hardcoded notebook tables are not copied here.
+The public writeup is the static site in [`docs/`](docs/index.html). It records notebook outputs, hardcoded notebook tables, and failed or incomplete cells separately. This repository does **not** currently publish remeasured result tables.
 
 ## Layout
 
 ```
-legacy/                      original spring 2025 notebooks
+legacy/                      original notebooks, unchanged
+docs/                        static project site and extracted notebook figures
 src/imdb_sentiment/          IMDB MLP data, model, train, eval
 src/news_summarization/      summarization data, reward model, PPO, DPO
 scripts/                     command-line entry points
 configs/                     experiment defaults
 tests/                       unit tests that do not download large models
 ```
+
+Open `docs/index.html` locally to read the site. After the repository is on GitHub, Pages can be served from the `docs/` folder.
 
 ## Setup
 

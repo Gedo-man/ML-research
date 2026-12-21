@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Measurement status · ML-research</title>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="imdb.html">IMDB MLP</a>
+      <a href="summarization.html">Summarization</a>
+      <a href="status.html" aria-current="page">What is and is not measured</a>
+      <a href="https://github.com/ak-kalashnikov/ML-research">Code</a>
+    </nav>
+    <h1>What is and is not measured</h1>
+    <p class="lede">This page is the claim boundary for the repository as it stands.</p>
+  </header>
+  <main>
+    <h2>Notebook outputs that can be cited as notebook outputs</h2>
+    <ul>
+      <li>IMDB vocabulary size and the 10-epoch train/test accuracies for the three MLP configs.</li>
+      <li>The IMDB test-accuracy figure extracted from that notebook.</li>
+      <li>T5-base and T5-large ROUGE, METEOR, and mean reward logits on 100 CNN/DailyMail test rows.</li>
+      <li>The best-of-3 rerank metrics on 50 CNN/DailyMail training rows, cited only as that rerank experiment.</li>
+      <li>The DPO trainer log, the DPO loss plot that matches that log, and the DPO evaluation printout on 50 test rows.</li>
+    </ul>
+
+    <h2>Notebook material that should not be cited as a result</h2>
+    <ul>
+      <li>IMDB misclassification counts and example discussion. The scoring cell used untrained models.</li>
+      <li>The “WITH OUR TRAINED REWARD MODEL” and “WITH HF REWARD MODEL” tables. The numbers were typed in.</li>
+      <li>The DistilBERT reward-model loss table and figure. The values were hardcoded, and the training cells did not succeed in the saved notebook.</li>
+      <li>Any statement that this notebook completed PPO fine-tuning. The PPO trainer cell is a stub. The later “PPO” section is reranking.</li>
+      <li>Any statement that a custom reward model was trained and then used for PPO. The saved notebook does not show that.</li>
+      <li>The second DPO figure as a reproducible plot. The committed cell depends on undefined names.</li>
+    </ul>
+
+    <h2>Current package status</h2>
+    <ul>
+      <li>Unit tests exist for tokenization, collation, model shapes, preference parsing, and the DPO/PPO loss helpers.</li>
+      <li>The training and evaluation scripts are present. This site does not publish measurements from those scripts.</li>
+      <li>Checkpoints from the original Colab DPO run are not in the repository.</li>
+      <li>A later rerun should use one test split, one decoding rule, one reward scale, and a recorded seed. Until that rerun exists, the notebook outputs remain historical records only.</li>
+    </ul>
+
+    <h2>GitHub Pages</h2>
+    <p>These pages are static files in <code>docs/</code>. After the repository is on GitHub, Pages can be enabled from the <code>docs/</code> folder on <code>main</code>. The public URL is not claimed here, because this writeup does not itself publish the site.</p>
+  </main>
+  <footer>
+    Claim boundary for ML-research. No new experimental measurements are added on this page.
+  </footer>
+</body>
+</html>

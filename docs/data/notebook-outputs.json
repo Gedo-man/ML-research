@@ -1,0 +1,37 @@
+{
+  "note": "Transcribed from executed or hardcoded cells in the legacy notebooks. Not remeasured by the current package.",
+  "imdb": {
+    "source": "legacy/MLP_Analysis_sentiments.ipynb",
+    "vocab_size": 280618,
+    "configs": {
+      "single_layer": {"epoch10_train_acc": 0.6422, "epoch10_test_acc": 0.6432},
+      "two_layer_100": {"epoch10_train_acc": 0.7252, "epoch10_test_acc": 0.7227},
+      "two_layer_200": {"epoch10_train_acc": 0.7425, "epoch10_test_acc": 0.7202}
+    },
+    "error_analysis_usable": false,
+    "error_analysis_reason": "The notebook rebuilt untrained models before counting mistakes."
+  },
+  "summarization": {
+    "source": "legacy/RLHF_fine-tuned_LLM_models_for_news_summarization.ipynb",
+    "executed": {
+      "t5_base_test100_beam": {
+        "rouge1": 0.3744, "rouge2": 0.1690, "rougeL": 0.2706, "meteor": 0.3236, "reward_logit_mean": -2.2913
+      },
+      "t5_large_test100_beam": {
+        "rouge1": 0.3755, "rouge2": 0.1672, "rougeL": 0.2621, "meteor": 0.3204, "reward_logit_mean": -2.5108
+      },
+      "rerank_train50": {
+        "rouge1": 0.3328, "rouge2": 0.1359, "rougeL": 0.2286, "meteor": 0.2815, "reward_logit_mean": -3.0776,
+        "note": "Best-of-3 rerank, not PPO. Evaluated on the training split."
+      },
+      "dpo_test50_greedy": {
+        "rouge1": 0.3864, "rouge2": 0.1763, "rougeL": 0.2798, "meteor": 0.3262, "reward_after_sigmoid": 0.1290
+      }
+    },
+    "not_measured": [
+      "custom reward model training",
+      "PPO fine-tuning",
+      "hardcoded summary tables"
+    ]
+  }
+}

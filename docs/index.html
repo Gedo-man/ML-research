@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ML-research</title>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="imdb.html">IMDB MLP</a>
+      <a href="summarization.html">Summarization</a>
+      <a href="status.html">What is and is not measured</a>
+      <a href="https://github.com/ak-kalashnikov/ML-research">Code</a>
+    </nav>
+    <h1>ML-research</h1>
+    <p class="lede">Two course experiments, kept separate: an IMDB bag-of-words MLP, and a news-summarization notebook that attempted preference training.</p>
+  </header>
+  <main>
+    <div class="warn">
+      This site does not report new training results. The numbers and figures below come from the original notebooks. The current Python package has not been used to remeasure them.
+    </div>
+
+    <h2>What this repository is</h2>
+    <p>The original work lived in two Colab notebooks. Those notebooks are preserved unchanged in <code>legacy/</code>. The repository now also contains a Python implementation under <code>src/</code> and command-line scripts. That code is meant to make later reruns possible. It is not a claim that the notebook results have been reproduced.</p>
+
+    <h2>The two experiments</h2>
+    <table>
+      <thead>
+        <tr><th>Experiment</th><th>Notebook</th><th>What the notebook actually contains</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="imdb.html">IMDB sentiment MLP</a></td>
+          <td><code>legacy/MLP_Analysis_sentiments.ipynb</code></td>
+          <td>HW1-style PyTorch homework. Three MLP configs trained on IMDB. Test accuracy was logged. The later error-analysis cell did not reuse the trained weights.</td>
+        </tr>
+        <tr>
+          <td><a href="summarization.html">News summarization</a></td>
+          <td><code>legacy/RLHF_fine-tuned_LLM_models_for_news_summarization.ipynb</code></td>
+          <td>T5 baselines on CNN/DailyMail, a failed reward-model load, a PPO stub, a best-of-3 reranker labeled as simulated PPO, and a DPO run on 1,000 preference pairs.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Course context</h2>
+    <p>The IMDB notebook is labeled <code>HW1 – Text Classification with PyTorch</code>. Project notes identify it with a spring 2025 machine-learning class. The summarization notebook was later described as deep-learning class work. The files were committed to this repository on 14 September 2025. That commit date is the dated record. A fall 2026 date is not used here, because it does not match the repository history.</p>
+
+    <h2>How to read the rest of the site</h2>
+    <ul>
+      <li>If a number was printed by an executed notebook cell, it is labeled as a notebook output.</li>
+      <li>If a table or plot was typed into the notebook by hand, it is labeled as hardcoded.</li>
+      <li>If a cell failed or was only a stub, that is stated directly.</li>
+      <li>The current code path is documented in the <a href="https://github.com/ak-kalashnikov/ML-research">README</a>. Running it is a later step.</li>
+    </ul>
+  </main>
+  <footer>
+    Documentation for the ML-research repository. Figures were extracted from the legacy notebooks without retraining.
+  </footer>
+</body>
+</html>

@@ -36,7 +36,7 @@ htmlcov/
 .ipynb_checkpoints/
 
 # Downloaded data, caches, and training artifacts
-data/
+/data/
 hf_cache/
 nltk_data/
 checkpoints/
