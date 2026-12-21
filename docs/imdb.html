@@ -28,16 +28,18 @@
     <p>The model averages token embeddings with <code>nn.EmbeddingBag</code>, then applies either one linear layer or a two-layer MLP with ReLU. Training used SGD, learning rate 0.05, batch size 64, embedding size 128, and 10 epochs. The notebook set the device to CPU.</p>
 
     <h2>Notebook test accuracy</h2>
+    <div class="table-wrap">
     <table>
       <thead>
         <tr><th>Config</th><th>Epoch 10 train acc</th><th>Epoch 10 test acc</th><th>Notebook “max” test acc</th></tr>
       </thead>
       <tbody>
-        <tr><td>Single layer</td><td>0.6422</td><td>0.6432</td><td>0.6432</td></tr>
-        <tr><td>Two layer, hidden 100</td><td>0.7252</td><td>0.7227</td><td>0.7227</td></tr>
-        <tr><td>Two layer, hidden 200</td><td>0.7425</td><td>0.7202</td><td>0.7202</td></tr>
+        <tr><td>Single layer</td><td class="num">0.6422</td><td class="num">0.6432</td><td class="num">0.6432</td></tr>
+        <tr><td>Two layer, hidden 100</td><td class="num">0.7252</td><td class="num">0.7227</td><td class="num">0.7227</td></tr>
+        <tr><td>Two layer, hidden 200</td><td class="num">0.7425</td><td class="num">0.7202</td><td class="num">0.7202</td></tr>
       </tbody>
     </table>
+    </div>
     <p>These values are copied from the executed training cell and the markdown summary under it. For each config, the reported maximum equals the epoch-10 test accuracy.</p>
 
     <figure>

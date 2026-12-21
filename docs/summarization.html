@@ -34,15 +34,17 @@
 
     <h2>Executed baseline evaluations</h2>
     <p>The notebook downloaded a Kaggle CSV dump of CNN/DailyMail and evaluated the first 100 test rows after dropping missing articles or highlights. Generation used beam search, 4 beams, and at most 100 new tokens. The reward score is the raw logit from <code>OpenAssistant/reward-model-deberta-v3-large-v2</code>.</p>
+    <div class="table-wrap">
     <table>
       <thead>
         <tr><th>Model</th><th>N</th><th>ROUGE-1</th><th>ROUGE-2</th><th>ROUGE-L</th><th>METEOR</th><th>Mean reward logit</th></tr>
       </thead>
       <tbody>
-        <tr><td>t5-base</td><td>100</td><td>0.3744</td><td>0.1690</td><td>0.2706</td><td>0.3236</td><td>-2.2913</td></tr>
-        <tr><td>t5-large</td><td>100</td><td>0.3755</td><td>0.1672</td><td>0.2621</td><td>0.3204</td><td>-2.5108</td></tr>
+        <tr><td>t5-base</td><td class="num">100</td><td class="num">0.3744</td><td class="num">0.1690</td><td class="num">0.2706</td><td class="num">0.3236</td><td class="num">-2.2913</td></tr>
+        <tr><td>t5-large</td><td class="num">100</td><td class="num">0.3755</td><td class="num">0.1672</td><td class="num">0.2621</td><td class="num">0.3204</td><td class="num">-2.5108</td></tr>
       </tbody>
     </table>
+    </div>
     <p>The t5-large cell still prints the heading “Evaluation of T5-base”. The weights loaded in that cell are <code>t5-large</code>. On these 100 rows, the two models are close. The notebook does not report variance.</p>
 
     <h2>Hardcoded summary tables</h2>
@@ -63,14 +65,16 @@
     <h2>PPO</h2>
     <p>The cell headed “PPO with our trained RM” is a stub: it constructs a TRL <code>PPOTrainer</code> and leaves a comment to add a reward function. No PPO update is run there.</p>
     <p>A later section titled “PPO finetuning” does not update model weights. For each of 50 training articles it samples 3 summaries and keeps the one with the highest <code>0.7 * reward + 0.3 * ROUGE-L</code>. ROUGE-L is computed against the reference highlights, so the selector sees the gold summary. The notebook then evaluates those 50 training rows:</p>
+    <div class="table-wrap">
     <table>
       <thead>
         <tr><th>Run</th><th>Split</th><th>N</th><th>ROUGE-1</th><th>ROUGE-2</th><th>ROUGE-L</th><th>METEOR</th><th>Mean reward logit</th></tr>
       </thead>
       <tbody>
-        <tr><td>Best-of-3 rerank labeled simulated PPO</td><td>train</td><td>50</td><td>0.3328</td><td>0.1359</td><td>0.2286</td><td>0.2815</td><td>-3.0776</td></tr>
+        <tr><td>Best-of-3 rerank labeled simulated PPO</td><td>train</td><td class="num">50</td><td class="num">0.3328</td><td class="num">0.1359</td><td class="num">0.2286</td><td class="num">0.2815</td><td class="num">-3.0776</td></tr>
       </tbody>
     </table>
+    </div>
     <p>This is not a held-out PPO result, and it is not comparable to the 100-row test baselines.</p>
 
     <h2>DPO</h2>
@@ -84,14 +88,16 @@
       <figcaption>A second DPO plot from the notebook. The committed cell refers to names that are not defined in the notebook, so this figure cannot be regenerated from the saved cells alone.</figcaption>
     </figure>
     <p>The notebook then evaluates the saved DPO model on 50 test rows with greedy decoding, not beam search. The reward is reported after a sigmoid, unlike the baseline logits.</p>
+    <div class="table-wrap">
     <table>
       <thead>
         <tr><th>Run</th><th>Split</th><th>N</th><th>Decoding</th><th>ROUGE-1</th><th>ROUGE-2</th><th>ROUGE-L</th><th>METEOR</th><th>Reported reward</th></tr>
       </thead>
       <tbody>
-        <tr><td>DPO-finetuned t5-base</td><td>test</td><td>50</td><td>greedy</td><td>0.3864</td><td>0.1763</td><td>0.2798</td><td>0.3262</td><td>0.1290 after sigmoid</td></tr>
+        <tr><td>DPO-finetuned t5-base</td><td>test</td><td class="num">50</td><td>greedy</td><td class="num">0.3864</td><td class="num">0.1763</td><td class="num">0.2798</td><td class="num">0.3262</td><td>0.1290 after sigmoid</td></tr>
       </tbody>
     </table>
+    </div>
     <p>These printed ROUGE and METEOR values are notebook outputs. They are not a controlled improvement over the baselines, because N and decoding differ, and the reward column is on a different scale.</p>
 
     <h2>Current code</h2>
