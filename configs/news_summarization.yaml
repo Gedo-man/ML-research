@@ -1,0 +1,29 @@
+seed: 42
+device: auto
+summarization_dataset: cnn_dailymail
+summarization_config: "3.0.0"
+preference_dataset: HuggingFaceH4/summarize-from-feedback
+baseline_models:
+  - t5-base
+  - t5-large
+reward_model_name: OpenAssistant/reward-model-deberta-v3-large-v2
+custom_reward_backbone: distilbert-base-uncased
+policy_model: t5-base
+max_source_length: 512
+max_summary_tokens: 100
+eval_examples: 100
+train_examples: 1000
+reward_epochs: 5
+reward_batch_size: 16
+reward_learning_rate: 2.0e-5
+dpo_epochs: 3
+dpo_batch_size: 4
+dpo_learning_rate: 1.0e-5
+dpo_beta: 0.1
+ppo_steps: 50
+ppo_batch_size: 4
+ppo_learning_rate: 1.0e-5
+ppo_clip: 0.2
+ppo_kl_coef: 0.05
+checkpoint_dir: checkpoints/news_summarization
+results_dir: outputs/news_summarization

@@ -1,0 +1,1 @@
+"""Preference-trained news summarization."""
