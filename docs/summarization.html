@@ -1,110 +1,106 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Summarization · ML-research</title>
-  <link rel="stylesheet" href="assets/site.css">
+  <title>News summaries · ML-research</title>
+  <meta name="description" content="T5 news summaries: baselines, choosing the best of three, and DPO fine-tuning on human preferences.">
+  <meta name="author" content="Gedo-man">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="News summaries · ML-research">
+  <meta property="og:description" content="T5 news summaries: baselines, choosing the best of three, and DPO fine-tuning on human preferences.">
+  <meta property="og:url" content="https://gedo-man.github.io/ML-research/summarization.html">
+  <meta property="og:image" content="https://gedo-man.github.io/ML-research/images/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- always light, unless the visitor has pressed the Dark button -->
+  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || "light";</script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="site.js"></script>
 </head>
 <body>
-  <header>
-    <nav>
-      <a href="index.html">Overview</a>
-      <a href="imdb.html">IMDB MLP</a>
-      <a href="summarization.html" aria-current="page">Summarization</a>
-      <a href="status.html">What is and is not measured</a>
-      <a href="https://github.com/Gedo-man/ML-research">Code</a>
-    </nav>
-    <h1>News summarization and preference training</h1>
-    <p class="lede">Source: <code>legacy/RLHF_fine-tuned_LLM_models_for_news_summarization.ipynb</code>. The author identifies this as deep-learning class work from spring 2025. The filename says RLHF. The notebook body never uses that word.</p>
-  </header>
-  <main>
-    <div class="note">
-      Printed metrics below are notebook outputs. They are not results from the current package. Sample sizes, decoding, and reward scaling are not the same across rows, so the rows are not a controlled comparison.
-    </div>
-
-    <h2>What the notebook tried to do</h2>
-    <ol>
-      <li>Score pretrained <code>t5-base</code> and <code>t5-large</code> summaries on CNN/DailyMail.</li>
-      <li>Train a DistilBERT reward model on human preference pairs.</li>
-      <li>Use a reward model with PPO.</li>
-      <li>Fine-tune <code>t5-base</code> with DPO and evaluate the saved model.</li>
-    </ol>
-    <p>Only parts of that plan produced executed measurements.</p>
-
-    <h2>Executed baseline evaluations</h2>
-    <p>The notebook downloaded a Kaggle CSV dump of CNN/DailyMail and evaluated the first 100 test rows after dropping missing articles or highlights. Generation used beam search, 4 beams, and at most 100 new tokens. The reward score is the raw logit from <code>OpenAssistant/reward-model-deberta-v3-large-v2</code>.</p>
-    <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th>Model</th><th>N</th><th>ROUGE-1</th><th>ROUGE-2</th><th>ROUGE-L</th><th>METEOR</th><th>Mean reward logit</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>t5-base</td><td class="num">100</td><td class="num">0.3744</td><td class="num">0.1690</td><td class="num">0.2706</td><td class="num">0.3236</td><td class="num">-2.2913</td></tr>
-        <tr><td>t5-large</td><td class="num">100</td><td class="num">0.3755</td><td class="num">0.1672</td><td class="num">0.2621</td><td class="num">0.3204</td><td class="num">-2.5108</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <p>The t5-large cell still prints the heading “Evaluation of T5-base”. The weights loaded in that cell are <code>t5-large</code>. On these 100 rows, the two models are close. The notebook does not report variance.</p>
-
-    <h2>Hardcoded summary tables</h2>
-    <div class="warn">
-      The notebook section titled “Summarize” builds two pandas tables from typed numbers. Those tables are not computed by the evaluation cells above.
-    </div>
-    <p>The table labeled “WITH OUR TRAINED REWARD MODEL” lists ROUGE-1 0.3302 / 0.2468 and METEOR 0.1495. No successful custom-reward evaluation in this notebook produces those values. The table labeled “WITH HF REWARD MODEL” lists a t5-base reward of -2.6, while the executed t5-base cell printed -2.2913. Both tables say dataset size 2K / 1K. The executed baseline cells used 100 test rows.</p>
-
-    <h2>Reward model</h2>
-    <p>The first reward-model cell fails while loading <code>openai/summarize_from_feedback</code>:</p>
-    <p class="mono">NotImplementedError: Loading a dataset cached in a LocalFileSystem is not supported.</p>
-    <p>A markdown cell then says the cosine-annealing reward-model code “is done in a separate file.” That file is not in the repository. The following training cell refers to <code>train_data</code> before any earlier cell defines it. The later plot does not read a training log. The notebook comment says “Moderately improving loss values (flattening later)” and then types the losses by hand.</p>
-    <figure>
-      <img class="figure" src="assets/notebook-reward-loss-hardcoded.png" alt="Notebook plot of hardcoded DistilBERT reward-model losses">
-      <figcaption>This figure is an archival notebook output. The plotted values were hardcoded in the notebook. They are not evidence that a reward model was trained in that session.</figcaption>
-    </figure>
-
-    <h2>PPO</h2>
-    <p>The cell headed “PPO with our trained RM” is a stub: it constructs a TRL <code>PPOTrainer</code> and leaves a comment to add a reward function. No PPO update is run there.</p>
-    <p>A later section titled “PPO finetuning” does not update model weights. For each of 50 training articles it samples 3 summaries and keeps the one with the highest <code>0.7 * reward + 0.3 * ROUGE-L</code>. ROUGE-L is computed against the reference highlights, so the selector sees the gold summary. The notebook then evaluates those 50 training rows:</p>
-    <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th>Run</th><th>Split</th><th>N</th><th>ROUGE-1</th><th>ROUGE-2</th><th>ROUGE-L</th><th>METEOR</th><th>Mean reward logit</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Best-of-3 rerank labeled simulated PPO</td><td>train</td><td class="num">50</td><td class="num">0.3328</td><td class="num">0.1359</td><td class="num">0.2286</td><td class="num">0.2815</td><td class="num">-3.0776</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <p>This is not a held-out PPO result, and it is not comparable to the 100-row test baselines.</p>
-
-    <h2>DPO</h2>
-    <p>The notebook loads preference comparisons, keeps 1,000 training pairs, and runs TRL <code>DPOTrainer</code> on <code>t5-base</code> for 3 epochs. The stored trainer log shows 750 steps and a runtime of 19:27. The first loss plot does not read that log in code. It types the same 75 step losses into the plotting cell. The model is saved as <code>dpo-t5-human-pref</code> in the Colab session. That checkpoint is not in this repository.</p>
-    <figure>
-      <img class="figure" src="assets/notebook-dpo-train-loss.png" alt="Notebook plot of DPO training loss over steps">
-      <figcaption>DPO training-loss plot from the notebook. The plotting cell types 75 step losses by hand. Those typed values match the trainer log stored in the training cell.</figcaption>
-    </figure>
-    <figure>
-      <img class="figure" src="assets/notebook-dpo-train-loss-annotated.png" alt="Notebook plot of smoothed DPO training loss with min, max, and trend">
-      <figcaption>A second DPO plot from the notebook. The committed cell refers to names that are not defined in the notebook, so this figure cannot be regenerated from the saved cells alone.</figcaption>
-    </figure>
-    <p>The notebook then evaluates the saved DPO model on 50 test rows with greedy decoding, not beam search. The reward is reported after a sigmoid, unlike the baseline logits.</p>
-    <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th>Run</th><th>Split</th><th>N</th><th>Decoding</th><th>ROUGE-1</th><th>ROUGE-2</th><th>ROUGE-L</th><th>METEOR</th><th>Reported reward</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>DPO-finetuned t5-base</td><td>test</td><td class="num">50</td><td>greedy</td><td class="num">0.3864</td><td class="num">0.1763</td><td class="num">0.2798</td><td class="num">0.3262</td><td>0.1290 after sigmoid</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <p>These printed ROUGE and METEOR values are notebook outputs. They are not a controlled improvement over the baselines, because N and decoding differ, and the reward column is on a different scale.</p>
-
-    <h2>Current code</h2>
-    <p>The package under <code>src/news_summarization/</code> is a later rewrite. It loads CNN/DailyMail from Hugging Face, reads a parquet copy of the preference data, and implements reward-model, DPO, and PPO training loops. Those scripts have not been used to replace the notebook record on this site.</p>
-  </main>
-  <footer>
-    Archival record of the summarization notebook. Incomplete or hardcoded parts are labeled as such.
-  </footer>
+  <a class="skip" href="#main">Skip to the content</a>
+  <header class="top"><nav aria-label="Pages">
+    <a class="brand" href="index.html">ML-research</a>
+    <a href="index.html">Overview</a>
+    <a href="imdb.html">Movie reviews</a>
+    <a href="summarization.html" aria-current="page">News summaries</a>
+    <a href="https://github.com/Gedo-man/ML-research">Code</a>
+    <button class="theme" type="button">Dark</button>
+  </nav></header>
+  <div class="page">
+    <aside class="toc" aria-label="On this page"><ol>
+      <li><a href="#question">Question</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#unfinished">What was not finished</a></li>
+      <li><a href="#limits">Limits</a></li>
+    </ol></aside>
+    <main id="main">
+      <div class="title">
+        <h1>Writing news summaries</h1>
+        <p class="lead">T5 summarises news articles. Human preferences are then used to try to make the summaries better.</p>
+      </div>
+      <section>
+        <h2 id="question">Question</h2>
+        <p>Can a small summarisation model be improved by showing it which of two summaries people preferred?</p>
+      </section>
+      <section>
+        <h2 id="method">Method</h2>
+        <p>The articles come from CNN/DailyMail. Summaries are compared with the ones written by the newspapers, using ROUGE and METEOR, which count shared words and phrases. A public reward model from OpenAssistant also gives each summary a score.</p>
+        <p><b>Best of three.</b> T5 writes three summaries and the best one is kept. The choice uses the reward score and the overlap with the reference summary, so it sees the answer. The model itself does not change.</p>
+        <p><b>DPO</b> trains the model on pairs of summaries where people preferred one, <math><msub><mi>y</mi><mi>w</mi></msub></math>, over the other, <math><msub><mi>y</mi><mi>l</mi></msub></math>. It raises the probability of the preferred one compared with the original model:</p>
+        <div class="eq"><math display="block"><mtext>loss</mtext><mo>=</mo><mo>−</mo><mi>log</mi><mi>σ</mi><mrow><mo>(</mo><mi>β</mi><mi>log</mi><mfrac><mrow><mi>π</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mi>w</mi></msub><mo stretchy="false">)</mo></mrow><mrow><msub><mi>π</mi><mtext>ref</mtext></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mi>w</mi></msub><mo stretchy="false">)</mo></mrow></mfrac><mo>−</mo><mi>β</mi><mi>log</mi><mfrac><mrow><mi>π</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mi>l</mi></msub><mo stretchy="false">)</mo></mrow><mrow><msub><mi>π</mi><mtext>ref</mtext></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mi>l</mi></msub><mo stretchy="false">)</mo></mrow></mfrac><mo>)</mo></mrow></math></div>
+        <p>Here <math><mi>π</mi></math> is the model being trained and <math><msub><mi>π</mi><mtext>ref</mtext></msub></math> is the original. A model that has learned nothing yet has a loss of about 0.69. T5-base was trained on 1,000 pairs for 3 epochs, which took 19 minutes.</p>
+        <p class="source">Notebook: <a href="https://github.com/Gedo-man/ML-research/blob/main/legacy/RLHF_fine-tuned_LLM_models_for_news_summarization.ipynb">RLHF_fine-tuned_LLM_models_for_news_summarization.ipynb</a></p>
+      </section>
+      <section>
+        <h2 id="results">Results</h2>
+        <div class="table"><table>
+          <caption><b>Table 1.</b> Scores printed by the notebook. The rows use different articles and settings, so they cannot be ranked.</caption>
+          <thead><tr><th>Model</th><th>Articles</th><th>Text generation</th><th class="num">ROUGE-1</th><th class="num">ROUGE-2</th><th class="num">ROUGE-L</th><th class="num">METEOR</th></tr></thead>
+          <tbody>
+            <tr><td>T5-base</td><td>100 test</td><td>Beam search</td><td class="num">0.374</td><td class="num">0.169</td><td class="num">0.271</td><td class="num">0.324</td></tr>
+            <tr><td>T5-large</td><td>100 test</td><td>Beam search</td><td class="num">0.376</td><td class="num">0.167</td><td class="num">0.262</td><td class="num">0.320</td></tr>
+            <tr><td>T5-base, best of three</td><td>50 training</td><td>Sampling</td><td class="num">0.333</td><td class="num">0.136</td><td class="num">0.229</td><td class="num">0.282</td></tr>
+            <tr><td>T5-base with DPO</td><td>50 test</td><td>Greedy</td><td class="num">0.386</td><td class="num">0.176</td><td class="num">0.280</td><td class="num">0.326</td></tr>
+          </tbody>
+        </table></div>
+        <figure>
+          <div id="fig-dpo" data-label="DPO training loss over 750 steps"></div>
+          <figcaption><b>Figure 1.</b> DPO training loss, logged every 10 steps. The dashed line is 0.69, the loss before any learning.</figcaption>
+        </figure>
+        <p>The loss fell slowly, from about 0.69 on average in the first 100 steps to about 0.56 in the last 100. The model learned something from the preferences. Whether its summaries are better than those of plain T5-base was not tested under equal conditions.</p>
+      </section>
+      <section>
+        <h2 id="unfinished">What was not finished</h2>
+        <ul>
+          <li><b>A custom reward model.</b> Loading its data failed, and the loss values shown in the notebook were typed in by hand.</li>
+          <li><b>PPO.</b> The training cell is only a start. The section called PPO in the notebook is the best of three method above.</li>
+        </ul>
+        <p>The rewritten package contains code for both. No results from it have been published.</p>
+      </section>
+      <section>
+        <h2 id="limits">Limits</h2>
+        <ul>
+          <li>The test sets are small, with 50 or 100 articles, and no error bars were computed.</li>
+          <li>DPO and the baselines used different articles, text generation and reward scales. The reward scores are left out of Table 1 for that reason.</li>
+          <li>The trained DPO model was not saved in the repository.</li>
+        </ul>
+        <p class="next"><a class="button" href="imdb.html">Back: Movie reviews</a><a class="button" href="index.html">Overview</a></p>
+      </section>
+    </main>
+  </div>
+  <footer><p>Class work. All numbers and pictures come from the saved outputs of the <a href="https://github.com/Gedo-man/ML-research/tree/main/legacy">original notebooks</a>.</p></footer>
+  <script type="module">
+    import { csv, figure, fixed, lineChart } from "./charts.js";
+    figure("fig-dpo", async (el) => {
+      const rows = await csv("data/dpo_loss.csv");
+      lineChart(el, { xLabel: "Training step", yLabel: "Loss", format: fixed(2), series: [
+        { name: "DPO loss", color: "var(--s1)", points: rows.map((r) => ({ x: r.step, y: r.loss })) },
+        { name: "No learning", color: "var(--soft)", dash: "5 5", points: rows.map((r) => ({ x: r.step, y: Math.LN2 })) },
+      ] });
+    });
+  </script>
 </body>
 </html>

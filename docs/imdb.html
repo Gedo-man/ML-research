@@ -1,71 +1,95 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>IMDB MLP · ML-research</title>
-  <link rel="stylesheet" href="assets/site.css">
+  <title>Movie reviews · ML-research</title>
+  <meta name="description" content="Three small networks that sort IMDB movie reviews into positive and negative.">
+  <meta name="author" content="Gedo-man">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Movie reviews · ML-research">
+  <meta property="og:description" content="Three small networks that sort IMDB movie reviews into positive and negative.">
+  <meta property="og:url" content="https://gedo-man.github.io/ML-research/imdb.html">
+  <meta property="og:image" content="https://gedo-man.github.io/ML-research/images/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- always light, unless the visitor has pressed the Dark button -->
+  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || "light";</script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="site.js"></script>
 </head>
 <body>
-  <header>
-    <nav>
-      <a href="index.html">Overview</a>
-      <a href="imdb.html" aria-current="page">IMDB MLP</a>
-      <a href="summarization.html">Summarization</a>
-      <a href="status.html">What is and is not measured</a>
-      <a href="https://github.com/Gedo-man/ML-research">Code</a>
-    </nav>
-    <h1>IMDB sentiment with an EmbeddingBag MLP</h1>
-    <p class="lede">Source: <code>legacy/MLP_Analysis_sentiments.ipynb</code>. The author identifies this as NLP class work from spring 2025. The notebook implements a bag-of-words MLP, including a single linear layer and two hidden-layer models.</p>
-  </header>
-  <main>
-    <div class="note">
-      All accuracies on this page are notebook outputs from one Colab run. They have not been recomputed by the current package.
-    </div>
-
-    <h2>Task</h2>
-    <p>The notebook title is <code>HW1 – Text Classification with PyTorch (IMDB Dataset)</code>. The task is binary sentiment classification on the IMDB movie-review dataset. Reviews are split on whitespace. A vocabulary is built from the training split. The notebook printed a vocabulary size of 280,618.</p>
-    <p>The model averages token embeddings with <code>nn.EmbeddingBag</code>, then applies either one linear layer or a two-layer MLP with ReLU. Training used SGD, learning rate 0.05, batch size 64, embedding size 128, and 10 epochs. The notebook set the device to CPU.</p>
-
-    <h2>Notebook test accuracy</h2>
-    <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th>Config</th><th>Epoch 10 train acc</th><th>Epoch 10 test acc</th><th>Notebook “max” test acc</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Single layer</td><td class="num">0.6422</td><td class="num">0.6432</td><td class="num">0.6432</td></tr>
-        <tr><td>Two layer, hidden 100</td><td class="num">0.7252</td><td class="num">0.7227</td><td class="num">0.7227</td></tr>
-        <tr><td>Two layer, hidden 200</td><td class="num">0.7425</td><td class="num">0.7202</td><td class="num">0.7202</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <p>These values are copied from the executed training cell and the markdown summary under it. For each config, the reported maximum equals the epoch-10 test accuracy.</p>
-
-    <figure>
-      <img class="figure" src="assets/imdb-test-accuracy.png" alt="Notebook plot of IMDB test accuracy per epoch for three MLP configs">
-      <figcaption>Figure extracted from the IMDB notebook. Test accuracy was measured every epoch on the IMDB test split. There was no separate validation split.</figcaption>
-    </figure>
-
-    <h2>What the notebook concluded</h2>
-    <p>The notebook author wrote that the two-layer models beat the single-layer model, and that raising the hidden size from 100 to 200 did not help by the end of training. The hidden-200 curve drops at epoch 9, from 0.7158 to 0.6965, then returns to 0.7202. The notebook says the author could not yet explain that dip. That remains an observation from one run, not a demonstrated cause.</p>
-
-    <h2>Error analysis is not usable as written</h2>
-    <div class="warn">
-      The misclassification cell constructs new <code>MLP</code> objects and does not load the trained weights. The printed error counts are 12,482, 12,781, and 12,429 out of 25,000 test reviews. Those counts are near chance. They do not match the trained test accuracies above. The notebook’s discussion of sarcasm and rare words is therefore attached to the wrong models.
-    </div>
-    <p>The current script <code>scripts/run_imdb_sentiment.py</code> is written to score mistakes with the trained checkpoint. That script has not been used here to replace the notebook numbers.</p>
-
-    <h2>Limits of this notebook record</h2>
-    <ul>
-      <li>One run, no seed recorded in the notebook.</li>
-      <li>Whitespace tokens keep case and punctuation. HTML line breaks remain in some reviews.</li>
-      <li>The test split was scored every epoch.</li>
-      <li>No comparison with a standard IMDB baseline such as a linear model with better tokenization, or a pretrained encoder, is included.</li>
-    </ul>
-  </main>
-  <footer>
-    Archival record of the IMDB homework notebook. The author identifies it as NLP class work from spring 2025.
-  </footer>
+  <a class="skip" href="#main">Skip to the content</a>
+  <header class="top"><nav aria-label="Pages">
+    <a class="brand" href="index.html">ML-research</a>
+    <a href="index.html">Overview</a>
+    <a href="imdb.html" aria-current="page">Movie reviews</a>
+    <a href="summarization.html">News summaries</a>
+    <a href="https://github.com/Gedo-man/ML-research">Code</a>
+    <button class="theme" type="button">Dark</button>
+  </nav></header>
+  <div class="page">
+    <aside class="toc" aria-label="On this page"><ol>
+      <li><a href="#question">Question</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#limits">Limits</a></li>
+    </ol></aside>
+    <main id="main">
+      <div class="title">
+        <h1>Sorting movie reviews</h1>
+        <p class="lead">Three small networks read IMDB reviews and decide whether each one is positive or negative.</p>
+      </div>
+      <section>
+        <h2 id="question">Question</h2>
+        <p>How much does a hidden layer help when a network only sees which words are in a review, and not their order?</p>
+      </section>
+      <section>
+        <h2 id="method">Method</h2>
+        <p>Each review is split at the spaces. Every word has a list of 128 numbers, and the network takes the average of the lists for the words in the review:</p>
+        <div class="eq"><math display="block"><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>e</mi><mi>i</mi></msub></math></div>
+        <p>Here <math><mi>n</mi></math> is the number of words and <math><msub><mi>e</mi><mi>i</mi></msub></math> is the list for word <math><mi>i</mi></math>. The average goes into one of three networks: one with no hidden layer, one with 100 hidden units and one with 200.</p>
+        <p>All three were trained with SGD for 10 epochs, with a learning rate of 0.05 and 64 reviews per batch. The vocabulary has 280,618 entries.</p>
+        <p class="source">Notebook: <a href="https://github.com/Gedo-man/ML-research/blob/main/legacy/MLP_Analysis_sentiments.ipynb">MLP_Analysis_sentiments.ipynb</a></p>
+      </section>
+      <section>
+        <h2 id="results">Results</h2>
+        <figure>
+          <div id="fig-imdb" data-label="Test accuracy of three networks over ten epochs"></div>
+          <figcaption><b>Figure 1.</b> Test accuracy after each epoch. One run per network.</figcaption>
+        </figure>
+        <div class="table"><table>
+          <caption><b>Table 1.</b> Accuracy after the last epoch.</caption>
+          <thead><tr><th>Network</th><th class="num">Training</th><th class="num">Test</th></tr></thead>
+          <tbody>
+            <tr><td>No hidden layer</td><td class="num">64.2%</td><td class="num">64.3%</td></tr>
+            <tr><td>100 hidden units</td><td class="num">72.5%</td><td class="num">72.3%</td></tr>
+            <tr><td>200 hidden units</td><td class="num">74.3%</td><td class="num">72.0%</td></tr>
+          </tbody>
+        </table></div>
+        <p>A hidden layer helped by about 8 points. Going from 100 to 200 units raised the training accuracy but not the test accuracy. The larger network also dropped from 71.6% to 69.7% at epoch 9 and then recovered. The reason is not known.</p>
+      </section>
+      <section>
+        <h2 id="limits">Limits</h2>
+        <ul>
+          <li>There was one run per network, and no random seed was saved.</li>
+          <li>The test set was scored after every epoch, and there was no validation set.</li>
+          <li>Splitting at spaces keeps capital letters, punctuation and some HTML, which makes the vocabulary much larger.</li>
+          <li>The notebook also counted mistakes, but it did so with new, untrained networks. Those counts are not shown here. The rewritten script uses the trained ones.</li>
+          <li>There is no comparison with a standard method or a pretrained model.</li>
+        </ul>
+        <p class="next"><a class="button" href="index.html">Overview</a><a class="button main" href="summarization.html">Next: News summaries</a></p>
+      </section>
+    </main>
+  </div>
+  <footer><p>Class work. All numbers and pictures come from the saved outputs of the <a href="https://github.com/Gedo-man/ML-research/tree/main/legacy">original notebooks</a>.</p></footer>
+  <script type="module">
+    import { csv, figure, lineChart, percent } from "./charts.js";
+    figure("fig-imdb", async (el) => {
+      const rows = await csv("data/imdb_accuracy.csv");
+      const models = [["none", "No hidden layer", "var(--s1)"], [100, "100 hidden units", "var(--s2)"], [200, "200 hidden units", "var(--s3)"]];
+      lineChart(el, { dots: true, xLabel: "Epoch", yLabel: "Test accuracy", format: percent(1), series: models.map(([id, name, color]) => ({ name, color, points: rows.filter((r) => r.model === id).map((r) => ({ x: r.epoch, y: r.test })) })) });
+    });
+  </script>
 </body>
 </html>

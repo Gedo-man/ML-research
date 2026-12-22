@@ -1,5 +1,7 @@
 # ML-research
 
+**Live website:** https://gedo-man.github.io/ML-research/
+
 Two machine-learning experiments:
 
 1. IMDB sentiment classification with an EmbeddingBag MLP.
@@ -7,13 +9,13 @@ Two machine-learning experiments:
 
 The original notebooks are unchanged course artifacts in [`legacy/`](legacy/README.md). The runnable implementation is the Python package under `src/`.
 
-The public writeup is the static site in [`docs/`](docs/index.html). It records notebook outputs, hardcoded notebook tables, and failed or incomplete cells separately. This repository does **not** currently publish remeasured result tables.
+The website shows the results saved in the notebooks, and says which parts were not finished. Its files are in [`docs/`](docs/). The package has not been used to measure the results again.
 
 ## Layout
 
 ```
 legacy/                      original notebooks, unchanged
-docs/                        static project site and extracted notebook figures
+docs/                        project website and the notebook results it shows
 src/imdb_sentiment/          IMDB MLP data, model, train, eval
 src/news_summarization/      summarization data, reward model, PPO, DPO
 scripts/                     command-line entry points
@@ -21,7 +23,7 @@ configs/                     experiment defaults
 tests/                       unit tests that do not download large models
 ```
 
-Open `docs/index.html` locally to read the site. The GitHub remote already exists. Pages can be served from the `docs/` folder after these files are pushed and Pages is enabled.
+To see the website locally, run `python3 -m http.server -d docs` and open http://localhost:8000. A push to `main` that changes `docs/` publishes it.
 
 ## Setup
 
