@@ -1,0 +1,37 @@
+{
+  "slug": "ML-research",
+  "name": "ML-research",
+  "title": "Movie reviews and news summaries",
+  "summary": "Two class experiments with text: small networks that sort IMDB reviews into positive and negative, and T5 fine-tuned on human preferences with DPO.",
+  "result": "A hidden layer raised movie review accuracy from 64% to 72%.",
+  "links": {
+    "code": "https://github.com/Gedo-man/ML-research",
+    "site": "https://gedo-man.github.io/ML-research/"
+  },
+  "skills": [
+    "Python",
+    "PyTorch",
+    "NLP",
+    "T5",
+    "DPO"
+  ],
+  "date": "Spring 2025",
+  "sections": [
+    {
+      "title": "How it works",
+      "body": "The review networks average word embeddings and classify the result. For summaries, T5 is trained on pairs where people preferred one over the other."
+    },
+    {
+      "title": "Measured",
+      "body": "Networks with 100 and 200 hidden units both ended near 72%. The DPO training loss fell from about 0.69 to 0.56."
+    },
+    {
+      "title": "Not solved yet",
+      "body": "Each result is one run. The summary scores used different settings, so they do not show whether DPO made the summaries better."
+    }
+  ],
+  "cover": {
+    "src": "images/preview.png",
+    "alt": "Test accuracy of three networks over ten epochs"
+  }
+}
