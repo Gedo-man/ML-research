@@ -1,7 +1,5 @@
 # ML-research
 
-**Live website:** https://gedo-man.github.io/ML-research/
-
 Three machine-learning experiments:
 
 1. IMDB sentiment classification with an EmbeddingBag MLP.
@@ -10,13 +8,13 @@ Three machine-learning experiments:
 
 The first two started as class work. Their original notebooks are unchanged in [`legacy/`](legacy/README.md). The runnable implementation is the Python package under `src/`.
 
-For the first two, the website shows the results saved in the notebooks, and says which parts were not finished. Its files are in [`docs/`](docs/). The package has not been used to measure those results again. The diabetes results come from the package, in this repository.
+The published numbers for the first two are the ones saved in the notebooks. The package has not been used to measure them again. The diabetes results come from the package, and are saved in [`docs/data/`](docs/data/).
 
 ## Layout
 
 ```
 legacy/                      original notebooks, unchanged
-docs/                        project website and the notebook results it shows
+docs/                        project site and the saved results
 src/imdb_sentiment/          IMDB MLP data, model, train, eval
 src/news_summarization/      summarization data, reward model, PPO, DPO
 src/diabetes_regression/     diabetes data, PyMC model, checks on held-out patients
@@ -24,8 +22,6 @@ scripts/                     command-line entry points
 configs/                     experiment defaults
 tests/                       unit tests that do not download large models
 ```
-
-To see the website locally, run `python3 -m http.server -d docs` and open http://localhost:8000. A push to `main` that changes `docs/` publishes it.
 
 ## Setup
 
