@@ -1,9 +1,9 @@
 {
   "slug": "ML-research",
   "name": "ML-research",
-  "title": "Movie reviews and news summaries",
-  "summary": "Two class experiments with text: small networks that sort IMDB reviews into positive and negative, and T5 fine-tuned on human preferences with DPO.",
-  "result": "A hidden layer raised movie review accuracy from 64% to 72%.",
+  "title": "Reviews, summaries and patient scores",
+  "summary": "Three experiments: small networks that sort movie reviews, T5 fine-tuned on human preferences for news summaries, and a Bayesian model that predicts a diabetes score with a range.",
+  "result": "The 90% ranges held the real score for 89% of patients the model had not seen.",
   "links": {
     "code": "https://github.com/Gedo-man/ML-research",
     "site": "https://gedo-man.github.io/ML-research/"
@@ -12,22 +12,22 @@
     "Python",
     "PyTorch",
     "NLP",
-    "T5",
-    "DPO"
+    "DPO",
+    "Bayesian statistics"
   ],
-  "date": "Spring 2025",
+  "date": "2025 to 2026",
   "sections": [
     {
       "title": "How it works",
-      "body": "The review networks average word embeddings and classify the result. For summaries, T5 is trained on pairs where people preferred one over the other."
+      "body": "The review networks average word embeddings. T5 learns from pairs of summaries where people preferred one. The Bayesian model gives a spread of likely scores instead of one number."
     },
     {
       "title": "Measured",
-      "body": "Networks with 100 and 200 hidden units both ended near 72%. The DPO training loss fell from about 0.69 to 0.56."
+      "body": "A hidden layer raised movie review accuracy from 64% to 72%. The Bayesian ranges were tested on 442 patients, each held out once."
     },
     {
       "title": "Not solved yet",
-      "body": "Each result is one run. The summary scores used different settings, so they do not show whether DPO made the summaries better."
+      "body": "The ranges are too narrow for patients with high predicted scores, at 81%. The summary scores do not show whether DPO made the summaries better."
     }
   ],
   "cover": {

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ML-research</title>
-  <meta name="description" content="Two class experiments: sorting movie reviews by sentiment, and training a model to write better news summaries.">
+  <meta name="description" content="Three experiments: sorting movie reviews by sentiment, training a model to write better news summaries, and predicting a diabetes score with a range.">
   <meta name="author" content="Akhil Mavallapalli">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ML-research">
-  <meta property="og:description" content="Two class experiments: sorting movie reviews by sentiment, and training a model to write better news summaries.">
+  <meta property="og:description" content="Three experiments: sorting movie reviews by sentiment, training a model to write better news summaries, and predicting a diabetes score with a range.">
   <meta property="og:url" content="https://gedo-man.github.io/ML-research/">
   <meta property="og:image" content="https://gedo-man.github.io/ML-research/images/preview.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -25,6 +25,7 @@
     <a href="index.html" aria-current="page">Overview</a>
     <a href="imdb.html">Movie reviews</a>
     <a href="summarization.html">News summaries</a>
+    <a href="diabetes.html">Patient scores</a>
     <a href="https://github.com/Gedo-man/ML-research">Code</a>
     <button class="theme" type="button">Dark</button>
   </nav></header>
@@ -40,9 +41,9 @@
     <main id="main">
       <div class="title">
         <h1>ML-research</h1>
-        <p class="lead">Two class experiments with text: sorting movie reviews into positive and negative, and training a model to write news summaries people prefer.</p>
-        <p class="byline">Akhil Mavallapalli, 2025</p>
-        <p class="links"><a class="button main" href="https://github.com/Gedo-man/ML-research">Code</a><a class="button" href="imdb.html">Movie reviews</a><a class="button" href="summarization.html">News summaries</a></p>
+        <p class="lead">Three experiments: sorting movie reviews, training a model to write news summaries people prefer, and predicting a diabetes score with a range.</p>
+        <p class="byline">Akhil Mavallapalli, 2025 to 2026</p>
+        <p class="links"><a class="button main" href="https://github.com/Gedo-man/ML-research">Code</a><a class="button" href="imdb.html">Movie reviews</a><a class="button" href="summarization.html">News summaries</a><a class="button" href="diabetes.html">Patient scores</a></p>
       </div>
       <section>
         <div class="tldr">
@@ -52,14 +53,15 @@
       <section>
         <h2 id="experiments">The experiments</h2>
         <div class="table"><table>
-          <caption><b>Table 1.</b> The two experiments, both from spring 2025.</caption>
-          <thead><tr><th>Experiment</th><th>Class</th><th>What was done</th></tr></thead>
+          <caption><b>Table 1.</b> The three experiments.</caption>
+          <thead><tr><th>Experiment</th><th>When</th><th>What was done</th></tr></thead>
           <tbody>
-            <tr><td><a href="imdb.html">Movie reviews</a></td><td>NLP</td><td>Three small networks that sort IMDB reviews into positive and negative</td></tr>
-            <tr><td><a href="summarization.html">News summaries</a></td><td>Deep learning</td><td>T5 baselines, choosing the best of three summaries, and DPO fine-tuning</td></tr>
+            <tr><td><a href="imdb.html">Movie reviews</a></td><td>Spring 2025, NLP class</td><td>Three small networks that sort IMDB reviews into positive and negative</td></tr>
+            <tr><td><a href="summarization.html">News summaries</a></td><td>Spring 2025, deep learning class</td><td>T5 baselines, choosing the best of three summaries, and DPO fine-tuning</td></tr>
+            <tr><td><a href="diabetes.html">Patient scores</a></td><td>2026</td><td>Bayesian regression that predicts a diabetes score with a range, tested on held-out patients</td></tr>
           </tbody>
         </table></div>
-        <p>The code was later rewritten as a Python package. The package has not been used to repeat the results on this site.</p>
+        <p>The code of the two class experiments was later rewritten as a Python package. The package has not been used to repeat their results.</p>
         <p class="source">Code: <a href="https://github.com/Gedo-man/ML-research/tree/main/src">src/</a>. Original notebooks: <a href="https://github.com/Gedo-man/ML-research/tree/main/legacy">legacy/</a></p>
       </section>
       <section>
@@ -72,11 +74,13 @@
         <p>Both networks with a hidden layer ended near 72%. The one without ended at 64%. <a href="imdb.html">More about this experiment</a>.</p>
         <h3>News summaries</h3>
         <p>T5-base and T5-large scored almost the same on 100 articles, with a ROUGE-1 of 0.374 and 0.376. T5-base fine-tuned with DPO scored 0.386, but on 50 articles and with a different way of generating text, so the numbers cannot be compared directly. <a href="summarization.html">More about this experiment</a>.</p>
+        <h3>Patient scores</h3>
+        <p>The model gives each patient a predicted score and a 90% range. For 442 patients it had not seen, the range held the real score 89% of the time. It was less reliable for the patients with the highest predictions, at 81%. <a href="diabetes.html">More about this experiment</a>.</p>
       </section>
       <section>
         <h2 id="limits">Limits</h2>
         <ul>
-          <li>Each result is one run.</li>
+          <li>Each result is one run, with one random seed.</li>
           <li>In the movie review experiment, the test set was scored after every epoch and there was no validation set.</li>
           <li>In the summary experiment, the number of articles, the generation method and the reward scale differ between rows.</li>
           <li>PPO training and a custom reward model were planned, but the notebook does not contain a finished run of either.</li>
@@ -89,21 +93,22 @@ cd ML-research
 python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -e ".[dev]"
 pytest -q
-python scripts/run_imdb_sentiment.py --config configs/imdb_sentiment.yaml</code></pre>
-        <p>This runs the rewritten package, so the numbers may differ from the notebooks. The summary scripts need a GPU and are listed in the <a href="https://github.com/Gedo-man/ML-research#readme">README</a>.</p>
+python scripts/run_imdb_sentiment.py --config configs/imdb_sentiment.yaml
+python scripts/run_diabetes_regression.py --config configs/diabetes_regression.yaml</code></pre>
+        <p>The movie review numbers may differ from the notebook, because this runs the rewritten package. The summary scripts need a GPU and are listed in the <a href="https://github.com/Gedo-man/ML-research#readme">README</a>.</p>
       </section>
       <section>
         <h2 id="cite">Cite</h2>
         <pre><code>@software{ml_research,
   title  = {ML-research},
   author = {Akhil Mavallapalli},
-  year   = {2025},
+  year   = {2026},
   url    = {https://github.com/Gedo-man/ML-research}
 }</code></pre>
       </section>
     </main>
   </div>
-  <footer><p>Class work. All numbers and pictures come from the saved outputs of the <a href="https://github.com/Gedo-man/ML-research/tree/main/legacy">original notebooks</a>.</p></footer>
+  <footer><p>The movie review and news summary numbers come from the saved outputs of the <a href="https://github.com/Gedo-man/ML-research/tree/main/legacy">original notebooks</a>. The patient score numbers come from <a href="https://github.com/Gedo-man/ML-research/tree/main/docs/data">docs/data/</a>.</p></footer>
   <script type="module">
     import { csv, figure, lineChart, percent } from "./charts.js";
     figure("fig-imdb", async (el) => {

@@ -1,0 +1,49 @@
+{
+  "settings": {
+    "seed": 42,
+    "folds": 5,
+    "chains": 4,
+    "tune": 1000,
+    "draws": 1000,
+    "target_accept": 0.9,
+    "levels": [
+      0.5,
+      0.8,
+      0.9,
+      0.95
+    ],
+    "range_level": 0.9,
+    "results_dir": "docs/data"
+  },
+  "patients": 442,
+  "score_range": [
+    25.0,
+    346.0
+  ],
+  "bayesian": {
+    "rmse": 54.89506742178814,
+    "inside": 0.8936651583710408,
+    "width": 181.58695544814856,
+    "log_density": -5.426608725546531
+  },
+  "least_squares": {
+    "rmse": 54.90285078446601,
+    "inside": 0.8936651583710408,
+    "width": 181.5500756647489
+  },
+  "average_only": {
+    "rmse": 77.26388333127156,
+    "inside": 0.9027149321266968,
+    "width": 232.94977375565605
+  },
+  "inside_by_predicted_score": {
+    "low": 0.9594594594594594,
+    "middle": 0.910958904109589,
+    "high": 0.8108108108108109
+  },
+  "sampler": {
+    "r_hat": 1.0058313552895162,
+    "ess": 1072.8046228854746,
+    "divergences": 0
+  }
+}

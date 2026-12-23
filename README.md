@@ -2,14 +2,15 @@
 
 **Live website:** https://gedo-man.github.io/ML-research/
 
-Two machine-learning experiments:
+Three machine-learning experiments:
 
 1. IMDB sentiment classification with an EmbeddingBag MLP.
 2. CNN/DailyMail summarization with a reward model, PPO, and DPO.
+3. Bayesian regression that predicts a diabetes score with a range, tested on held-out patients.
 
-The original notebooks are unchanged course artifacts in [`legacy/`](legacy/README.md). The runnable implementation is the Python package under `src/`.
+The first two started as class work. Their original notebooks are unchanged in [`legacy/`](legacy/README.md). The runnable implementation is the Python package under `src/`.
 
-The website shows the results saved in the notebooks, and says which parts were not finished. Its files are in [`docs/`](docs/). The package has not been used to measure the results again.
+For the first two, the website shows the results saved in the notebooks, and says which parts were not finished. Its files are in [`docs/`](docs/). The package has not been used to measure those results again. The diabetes results come from the package, in this repository.
 
 ## Layout
 
@@ -18,6 +19,7 @@ legacy/                      original notebooks, unchanged
 docs/                        project website and the notebook results it shows
 src/imdb_sentiment/          IMDB MLP data, model, train, eval
 src/news_summarization/      summarization data, reward model, PPO, DPO
+src/diabetes_regression/     diabetes data, PyMC model, checks on held-out patients
 scripts/                     command-line entry points
 configs/                     experiment defaults
 tests/                       unit tests that do not download large models
@@ -34,7 +36,7 @@ python -m pip install -U pip setuptools wheel
 pip install -e ".[dev]"
 ```
 
-A GPU is optional for the IMDB experiment and strongly recommended for summarization. The summarization scripts download Hugging Face models and datasets on first run. They do not use the Kaggle CNN/DailyMail dump from the legacy notebook; they load `cnn_dailymail` 3.0.0 from Hugging Face.
+The diabetes experiment runs on a CPU. A GPU is optional for the IMDB experiment and strongly recommended for summarization. The summarization scripts download Hugging Face models and datasets on first run. They do not use the Kaggle CNN/DailyMail dump from the legacy notebook; they load `cnn_dailymail` 3.0.0 from Hugging Face.
 
 The original preference dataset `openai/summarize_from_feedback` is a dataset script and does not load on current `datasets` releases. Training uses the parquet conversion `HuggingFaceH4/summarize-from-feedback`, which contains the same comparison rows under renamed fields.
 
@@ -56,6 +58,12 @@ IMDB MLP, three hidden-size configs:
 
 ```bash
 python scripts/run_imdb_sentiment.py --config configs/imdb_sentiment.yaml
+```
+
+Diabetes regression, about a minute on a CPU, writes its results to `docs/data/`:
+
+```bash
+python scripts/run_diabetes_regression.py --config configs/diabetes_regression.yaml
 ```
 
 Summarization baselines:

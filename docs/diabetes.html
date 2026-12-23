@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patient scores · ML-research</title>
+  <meta name="description" content="A Bayesian regression that predicts a diabetes score with a range, tested on patients it has not seen.">
+  <meta name="author" content="Akhil Mavallapalli">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Patient scores · ML-research">
+  <meta property="og:description" content="A Bayesian regression that predicts a diabetes score with a range, tested on patients it has not seen.">
+  <meta property="og:url" content="https://gedo-man.github.io/ML-research/diabetes.html">
+  <meta property="og:image" content="https://gedo-man.github.io/ML-research/images/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- always light, unless the visitor has pressed the Dark button -->
+  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || "light";</script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+  <header class="top"><nav aria-label="Pages">
+    <a class="brand" href="index.html">ML-research</a>
+    <a href="index.html">Overview</a>
+    <a href="imdb.html">Movie reviews</a>
+    <a href="summarization.html">News summaries</a>
+    <a href="diabetes.html" aria-current="page">Patient scores</a>
+    <a href="https://github.com/Gedo-man/ML-research">Code</a>
+    <button class="theme" type="button">Dark</button>
+  </nav></header>
+  <div class="page">
+    <aside class="toc" aria-label="On this page"><ol>
+      <li><a href="#question">Question</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#example">One patient</a></li>
+      <li><a href="#limits">Limits</a></li>
+    </ol></aside>
+    <main id="main">
+      <div class="title">
+        <h1>Predicting a patient's score, with a range</h1>
+        <p class="lead">A Bayesian regression predicts how far diabetes will progress in a year, and says how sure it is.</p>
+      </div>
+      <section>
+        <h2 id="question">Question</h2>
+        <p>A single predicted number hides how wrong it may be. If a model gives a range instead, and says the real score is inside it 90% of the time, is that true for patients it has never seen?</p>
+      </section>
+      <section>
+        <h2 id="method">Method</h2>
+        <p>The data comes with <a href="https://scikit-learn.org/stable/datasets/toy_dataset.html#diabetes-dataset">scikit-learn</a>. It has 442 patients, 10 measurements of each, and a score for how far the disease had progressed one year later. The scores go from 25 to 346.</p>
+        <p>The model is a straight-line fit where every unknown is a spread of likely values instead of one number:</p>
+        <div class="eq"><math display="block"><mi>y</mi><mo>∼</mo><mi>Normal</mi><mo stretchy="false">(</mo><mi>α</mi><mo>+</mo><mi>x</mi><mi>β</mi><mo>,</mo><mi>σ</mi><mo stretchy="false">)</mo></math></div>
+        <p>Here <math><mi>x</mi></math> is the patient's measurements, <math><mi>β</mi></math> is the effect of each one, <math><mi>α</mi></math> is the starting level and <math><mi>σ</mi></math> is what the measurements cannot explain. PyMC draws 4,000 sets of likely values. Each set gives one predicted score, and the middle 90% of those scores is the range.</p>
+        <p>For the test, the patients were split into five groups. Each group was predicted by a model fitted on the other four, so every patient was predicted once by a model that had not seen them.</p>
+        <p class="source">Code: <a href="https://github.com/Gedo-man/ML-research/tree/main/src/diabetes_regression">src/diabetes_regression/</a>. Settings: <a href="https://github.com/Gedo-man/ML-research/blob/main/configs/diabetes_regression.yaml">diabetes_regression.yaml</a></p>
+      </section>
+      <section>
+        <h2 id="results">Results</h2>
+        <div class="table"><table>
+          <caption><b>Table 1.</b> 90% ranges on the 442 held-out patients. The typical error is the root mean squared error.</caption>
+          <thead><tr><th>Method</th><th class="num">Typical error</th><th class="num">Score inside the range</th><th class="num">Average width</th></tr></thead>
+          <tbody>
+            <tr><td>Bayesian regression</td><td class="num">54.9</td><td class="num">89%</td><td class="num">182</td></tr>
+            <tr><td>Ordinary least squares</td><td class="num">54.9</td><td class="num">89%</td><td class="num">182</td></tr>
+            <tr><td>No measurements, only past scores</td><td class="num">77.3</td><td class="num">90%</td><td class="num">233</td></tr>
+          </tbody>
+        </table></div>
+        <p>The ranges work on average: 89% of the real scores were inside. Using the measurements made the ranges about a fifth narrower than using past scores alone.</p>
+        <p>Ordinary least squares, a much simpler method, did equally well. With this much data and such wide starting assumptions, the Bayesian model gains nothing here.</p>
+        <h3>Where the ranges fail</h3>
+        <figure>
+          <div id="fig-groups" data-label="Share of real scores inside the 90% range, for low, middle and high predictions"></div>
+          <figcaption><b>Figure 1.</b> Share of real scores inside the 90% range. The patients are split into three equal groups by predicted score.</figcaption>
+        </figure>
+        <p>The average hides a problem. The ranges are too wide for patients with low predictions and too narrow for those with high ones. The model assumes the same spread for everyone, and the data does not support that.</p>
+        <h3>Which measurements matter</h3>
+        <figure>
+          <div id="fig-effects" data-label="Effect of each measurement on the score, with 95% ranges"></div>
+          <figcaption><b>Figure 2.</b> Change in the score when a measurement goes up by one standard deviation and the others stay the same. Bars show the 95% range. Fitted on all patients.</figcaption>
+        </figure>
+        <p>Body mass index, blood pressure and triglycerides clearly go with a higher score. The cholesterol measurements rise and fall together, so the model cannot tell their effects apart, and their ranges are wide.</p>
+      </section>
+      <section>
+        <h2 id="example">One patient</h2>
+        <p>The first patient in the data had a predicted score of 211, with a 90% range from 118 to 302. The real score was 151. The range was right, but it covers more than half of the whole scale. That is too wide to plan one person's care with.</p>
+      </section>
+      <section>
+        <h2 id="limits">Limits</h2>
+        <ul>
+          <li>This is an exercise on a small public dataset, not a medical tool.</li>
+          <li>The patients were split once, with one random seed.</li>
+          <li>Some ranges go below zero, which is not a possible score.</li>
+          <li>The effects show what goes together, not what causes what. The data does not say which sex has which code, so that effect cannot be read as higher for men or women.</li>
+        </ul>
+        <p class="next"><a class="button" href="index.html">Overview</a><a class="button main" href="https://github.com/Gedo-man/ML-research/blob/main/scripts/run_diabetes_regression.py">Code for this experiment</a></p>
+      </section>
+    </main>
+  </div>
+  <footer><p>All numbers come from <a href="https://github.com/Gedo-man/ML-research/tree/main/docs/data">docs/data/</a>, written by <a href="https://github.com/Gedo-man/ML-research/blob/main/scripts/run_diabetes_regression.py">run_diabetes_regression.py</a>.</p></footer>
+  <script type="module">
+    import { csv, figure, fixed, percent, rowChart } from "./charts.js";
+    figure("fig-groups", async (el) => {
+      const shares = (await (await fetch("data/diabetes_results.json")).json()).inside_by_predicted_score;
+      const names = { low: "Low prediction", middle: "Middle", high: "High prediction" };
+      rowChart(el, { xLabel: "Real scores inside the 90% range", format: percent(0), x: [0.7, 1], rows: Object.entries(names).map(([id, name]) => ({ name, color: "var(--s1)", mean: shares[id] })) });
+    });
+    figure("fig-effects", async (el) => {
+      const rows = (await csv("data/diabetes_effects.csv")).sort((a, b) => b.mean - a.mean);
+      rowChart(el, { zero: true, xLabel: "Change in the score", format: fixed(1), intervalName: "95% range", rows: rows.map((r) => ({ name: r.measurement, color: "var(--s1)", mean: r.mean, lo: r.low, hi: r.high })) });
+    });
+  </script>
+</body>
+</html>

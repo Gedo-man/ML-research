@@ -1,0 +1,11 @@
+measurement,mean,low,high
+Age,-0.482,-5.537,5.347
+Sex,-11.389,-16.783,-5.607
+Body mass index,24.739,18.752,31.073
+Blood pressure,15.435,9.579,21.971
+Total cholesterol,-37.222,-75.304,1.0
+LDL cholesterol,22.319,-9.059,52.672
+HDL cholesterol,4.661,-15.121,23.277
+Cholesterol / HDL,8.471,-6.755,22.492
+Log triglycerides,35.509,19.491,51.116
+Blood sugar,3.205,-2.716,9.568
