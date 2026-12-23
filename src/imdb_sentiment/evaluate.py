@@ -24,7 +24,6 @@ def collect_mistakes(
     wrong = 0
     with torch.no_grad():
         for labels, tokens, offsets in loader:
-            labels_device = labels.to(device)
             tokens_device = tokens.to(device)
             offsets_device = offsets.to(device)
             preds = model(tokens_device, offsets_device).argmax(dim=1).cpu()
