@@ -1,33 +1,37 @@
 {
   "slug": "ML-research",
   "name": "ML-research",
-  "title": "Reviews, summaries and patient scores",
-  "summary": "Three experiments: small networks that sort movie reviews, T5 fine-tuned on human preferences for news summaries, and a Bayesian model that predicts a diabetes score with a range.",
-  "result": "The 90% ranges held the real score for 89% of patients the model had not seen.",
+  "title": "Three studies: reviews, news and patient scores",
+  "summary": "Three separate experiments. One sorts movie reviews into positive and negative. One trains a model on the news summaries people prefer. One predicts how far a patient's diabetes will progress in a year, and says how sure it is. The first two are class work from 2025.",
+  "result": "90% ranges held the real score for 89% of 442 patients the model had not seen.",
   "links": {
     "code": "https://github.com/Gedo-man/ML-research",
     "site": "https://gedo-man.github.io/ML-research/"
   },
   "skills": [
-    "Python",
     "PyTorch",
     "NLP",
     "DPO",
-    "Bayesian statistics"
+    "Bayesian statistics",
+    "Python"
   ],
   "date": "2025 to 2026",
   "sections": [
     {
-      "title": "How it works",
-      "body": "The review networks average word embeddings. T5 learns from pairs of summaries where people preferred one. The Bayesian model gives a spread of likely scores instead of one number."
+      "title": "Movie reviews",
+      "body": "Three small networks average the words of an IMDB review, ignoring their order. Without a hidden layer the test accuracy was 64%. A hidden layer of 100 units raised it to 72%, and 200 units did no better."
     },
     {
-      "title": "Measured",
-      "body": "A hidden layer raised movie review accuracy from 64% to 72%. The Bayesian ranges were tested on 442 patients, each held out once."
+      "title": "News summaries",
+      "body": "T5-base, a summary model, was fine-tuned with DPO on 1,000 pairs of summaries where people preferred one. Its training loss fell, but it was never compared with plain T5 under equal conditions. So it is not known whether the summaries got better."
+    },
+    {
+      "title": "Patient scores",
+      "body": "A Bayesian regression uses 10 measurements to give each patient a range instead of one number. Its 90% ranges held the real score 89% of the time. Ordinary least squares, a much simpler method, did equally well."
     },
     {
       "title": "Not solved yet",
-      "body": "The ranges are too narrow for patients with high predicted scores, at 81%. The summary scores do not show whether DPO made the summaries better."
+      "body": "For the third of patients with the highest predictions, the ranges held only 81%. Each result is one run. The movie review test had no separate validation set. The two class experiments were rewritten as a package, but not run again."
     }
   ],
   "cover": {
